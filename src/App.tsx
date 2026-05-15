@@ -10,6 +10,7 @@ const App = () => {
     <ConfigProvider
       value={{
         managementApiKey: appConfig?.["managementApiKey"],
+        aiWorkflowCodename: appConfig?.["aiWorkflowCodename"],
         aiWorkflowStepCodename: appConfig?.["aiWorkflowStepCodename"],
       }}
     >

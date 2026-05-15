@@ -56,6 +56,7 @@ export default async (request: Request, _context: Context) => {
       audienceElementId,
       contentVariantsElementId,
       aiPersonalization,
+      aiWorkflowCodename,
       aiWorkflowStepCodename,
       managementApiKey,
     } = parseResult.data;
@@ -96,27 +97,30 @@ export default async (request: Request, _context: Context) => {
       "add",
     );
 
+    const resolvedWorkflowCodename =
+      aiWorkflowCodename ?? process.env.KONTENT_AI_PERSONALIZATION_WORKFLOW_CODENAME;
+    const resolvedWorkflowStepCodename =
+      aiWorkflowStepCodename ?? process.env.KONTENT_AI_PERSONALIZATION_WORKFLOW_STEP_CODENAME;
+
+    const workflowData =
+      aiPersonalization && resolvedWorkflowCodename && resolvedWorkflowStepCodename
+        ? {
+            workflow: {
+              workflow_identifier: { codename: resolvedWorkflowCodename },
+              step_identifier: { codename: resolvedWorkflowStepCodename },
+            },
+          }
+        : {};
+
     await client
       .upsertLanguageVariant()
       .byItemId(newItem.data.id)
       .byLanguageId(languageId)
       .withData(() => ({
         elements: elementsWithSourceLinked,
+        ...workflowData,
       }))
       .toPromise();
-
-    if (aiPersonalization) {
-      const resolvedWorkflowStepCodename =
-        aiWorkflowStepCodename ?? process.env.KONTENT_AI_PERSONALIZATION_WORKFLOW_STEP_CODENAME;
-      if (resolvedWorkflowStepCodename) {
-        await client
-          .changeWorkflowStepOfLanguageVariant()
-          .byItemId(newItem.data.id)
-          .byLanguageId(languageId)
-          .byWorkflowStepCodename(resolvedWorkflowStepCodename)
-          .toPromise();
-      }
-    }
 
     const response: CreateVariantResponse = {
       itemId: newItem.data.id,

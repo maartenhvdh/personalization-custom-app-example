@@ -33,7 +33,7 @@ export const useCreateVariant = ({
   variantsData,
 }: UseCreateVariantParams) => {
   const queryClient = useQueryClient();
-  const { managementApiKey, aiWorkflowStepCodename } = useConfig();
+  const { managementApiKey, aiWorkflowCodename, aiWorkflowStepCodename } = useConfig();
 
   const variantTypeElementId = findElementIdByCodenameSuffix(
     currentItemData.elementCodenames,
@@ -67,6 +67,7 @@ export const useCreateVariant = ({
         audienceElementId,
         contentVariantsElementId,
         aiPersonalization,
+        aiWorkflowCodename,
         aiWorkflowStepCodename,
         managementApiKey,
       });

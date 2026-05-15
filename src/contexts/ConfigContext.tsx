@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext } from "react";
 
 interface AppConfigValues {
   readonly managementApiKey?: string;
+  readonly aiWorkflowCodename?: string;
   readonly aiWorkflowStepCodename?: string;
 }
 
