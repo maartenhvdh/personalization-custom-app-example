@@ -1,15 +1,24 @@
 import { PersonalizationPanel } from "./components/PersonalizationPanel/PersonalizationPanel.tsx";
-import { useAppContext } from "./contexts/AppContext.tsx";
+import { ConfigProvider } from "./contexts/ConfigContext.tsx";
+import { useAppConfig, useAppContext } from "./contexts/AppContext.tsx";
 
 const App = () => {
   const context = useAppContext();
+  const appConfig = useAppConfig() as Record<string, string> | undefined;
 
   return (
-    <PersonalizationPanel
-      environmentId={context.environmentId}
-      itemId={context.contentItemId}
-      languageId={context.languageId}
-    />
+    <ConfigProvider
+      value={{
+        managementApiKey: appConfig?.["managementApiKey"],
+        aiWorkflowStepCodename: appConfig?.["aiWorkflowStepCodename"],
+      }}
+    >
+      <PersonalizationPanel
+        environmentId={context.environmentId}
+        itemId={context.contentItemId}
+        languageId={context.languageId}
+      />
+    </ConfigProvider>
   );
 };
 

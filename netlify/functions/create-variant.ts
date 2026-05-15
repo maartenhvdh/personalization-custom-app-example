@@ -55,9 +55,12 @@ export default async (request: Request, _context: Context) => {
       variantTypeElementId,
       audienceElementId,
       contentVariantsElementId,
+      aiPersonalization,
+      aiWorkflowStepCodename,
+      managementApiKey,
     } = parseResult.data;
 
-    const client = createManagementClient(environmentId);
+    const client = createManagementClient(environmentId, managementApiKey);
 
     const sourceItem = await client.viewContentItem().byItemId(sourceItemId).toPromise();
 
@@ -101,6 +104,19 @@ export default async (request: Request, _context: Context) => {
         elements: elementsWithSourceLinked,
       }))
       .toPromise();
+
+    if (aiPersonalization) {
+      const resolvedWorkflowStepCodename =
+        aiWorkflowStepCodename ?? process.env.KONTENT_AI_PERSONALIZATION_WORKFLOW_STEP_CODENAME;
+      if (resolvedWorkflowStepCodename) {
+        await client
+          .changeWorkflowStepOfLanguageVariant()
+          .byItemId(newItem.data.id)
+          .byLanguageId(languageId)
+          .byWorkflowStepCodename(resolvedWorkflowStepCodename)
+          .toPromise();
+      }
+    }
 
     const response: CreateVariantResponse = {
       itemId: newItem.data.id,

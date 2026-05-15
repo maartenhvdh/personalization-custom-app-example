@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ELEMENT_SUFFIXES } from "../constants/codenames.ts";
 import { queryKeys } from "../constants/queryKeys.ts";
+import { useConfig } from "../contexts/ConfigContext.tsx";
 import { createVariant, updateContentVariants } from "../services/api.ts";
 import type { CurrentItemData, VariantInfo, VariantsData } from "../types/variant.types.ts";
 import { findElementIdByCodenameSuffix } from "../utils/elementUtils.ts";
@@ -19,6 +20,7 @@ interface UseCreateVariantParams {
 interface CreateVariantInput {
   readonly audienceTermId: string;
   readonly audienceName: string;
+  readonly aiPersonalization?: boolean;
 }
 
 export const useCreateVariant = ({
@@ -31,6 +33,7 @@ export const useCreateVariant = ({
   variantsData,
 }: UseCreateVariantParams) => {
   const queryClient = useQueryClient();
+  const { managementApiKey, aiWorkflowStepCodename } = useConfig();
 
   const variantTypeElementId = findElementIdByCodenameSuffix(
     currentItemData.elementCodenames,
@@ -48,7 +51,7 @@ export const useCreateVariant = ({
   );
 
   const mutation = useMutation({
-    mutationFn: async ({ audienceTermId, audienceName }: CreateVariantInput) => {
+    mutationFn: async ({ audienceTermId, audienceName, aiPersonalization }: CreateVariantInput) => {
       if (!variantTypeElementId || !audienceElementId || !contentVariantsElementId) {
         throw new Error("Required element IDs not found in content type");
       }
@@ -63,6 +66,9 @@ export const useCreateVariant = ({
         variantTypeElementId,
         audienceElementId,
         contentVariantsElementId,
+        aiPersonalization,
+        aiWorkflowStepCodename,
+        managementApiKey,
       });
 
       if (createResult.error || !createResult.data) {
@@ -82,6 +88,7 @@ export const useCreateVariant = ({
             contentVariantsElementId,
             variantItemId: newVariantId,
             operation: "add",
+            managementApiKey,
           }),
         ),
       );
@@ -110,6 +117,7 @@ export const useCreateVariant = ({
 
   return {
     createVariant: mutation.mutate,
+    createVariantAsync: mutation.mutateAsync,
     isCreating: mutation.isPending,
     error: mutation.error?.message ?? null,
     isSuccess: mutation.isSuccess,

@@ -47,15 +47,17 @@ const callFunction = async <T>(
 export const fetchItem = async (
   environmentId: string,
   itemId: string,
+  managementApiKey?: string,
 ): Promise<ApiResponse<ContentItemModels.ContentItem>> =>
-  callFunction("fetch-item", { environmentId, itemId });
+  callFunction("fetch-item", { environmentId, itemId, managementApiKey });
 
 export const fetchVariant = async (
   environmentId: string,
   itemId: string,
   languageId: string,
+  managementApiKey?: string,
 ): Promise<ApiResponse<LanguageVariantModels.ContentItemLanguageVariant>> =>
-  callFunction("fetch-variant", { environmentId, itemId, languageId });
+  callFunction("fetch-variant", { environmentId, itemId, languageId, managementApiKey });
 
 export interface ContentTypeWithSnippets {
   readonly contentType: ContentTypeModels.ContentType;
@@ -65,20 +67,23 @@ export interface ContentTypeWithSnippets {
 export const fetchContentType = async (
   environmentId: string,
   typeId: string,
+  managementApiKey?: string,
 ): Promise<ApiResponse<ContentTypeWithSnippets>> =>
-  callFunction("fetch-content-type", { environmentId, typeId });
+  callFunction("fetch-content-type", { environmentId, typeId, managementApiKey });
 
 export const fetchTaxonomy = async (
   environmentId: string,
   codename: string,
+  managementApiKey?: string,
 ): Promise<ApiResponse<TaxonomyModels.Taxonomy>> =>
-  callFunction("fetch-taxonomy", { environmentId, codename });
+  callFunction("fetch-taxonomy", { environmentId, codename, managementApiKey });
 
 export const fetchLanguage = async (
   environmentId: string,
   languageId: string,
+  managementApiKey?: string,
 ): Promise<ApiResponse<LanguageModels.LanguageModel>> =>
-  callFunction("fetch-language", { environmentId, languageId });
+  callFunction("fetch-language", { environmentId, languageId, managementApiKey });
 
 export const createVariant = async (
   params: CreateVariantRequest,
@@ -93,5 +98,6 @@ export const deleteItem = async (
   environmentId: string,
   itemId: string,
   languageId: string,
+  managementApiKey?: string,
 ): Promise<ApiResponse<{ success: boolean }>> =>
-  callFunction("delete-item", { environmentId, itemId, languageId });
+  callFunction("delete-item", { environmentId, itemId, languageId, managementApiKey });

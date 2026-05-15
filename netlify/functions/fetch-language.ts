@@ -17,9 +17,9 @@ export default async (request: Request, _context: Context) => {
     if (!parseResult.success) {
       return errorResponse(parseResult.error.message, 400);
     }
-    const { environmentId, languageId } = parseResult.data;
+    const { environmentId, languageId, managementApiKey } = parseResult.data;
 
-    const client = createManagementClient(environmentId);
+    const client = createManagementClient(environmentId, managementApiKey);
     const response = await client.viewLanguage().byLanguageId(languageId).toPromise();
 
     return jsonResponse(response.data);

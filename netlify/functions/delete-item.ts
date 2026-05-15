@@ -44,9 +44,9 @@ export default async (request: Request, _context: Context) => {
     if (!parseResult.success) {
       return errorResponse(parseResult.error.message, 400);
     }
-    const { environmentId, itemId, languageId } = parseResult.data;
+    const { environmentId, itemId, languageId, managementApiKey } = parseResult.data;
 
-    const client = createManagementClient(environmentId);
+    const client = createManagementClient(environmentId, managementApiKey);
 
     // These operations may fail silently if not applicable
     await Promise.all([

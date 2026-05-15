@@ -25,9 +25,10 @@ export default async (request: Request, _context: Context) => {
     contentVariantsElementId,
     variantItemId,
     operation,
+    managementApiKey,
   } = parseResult.data;
 
-  const client = createManagementClient(environmentId);
+  const client = createManagementClient(environmentId, managementApiKey);
 
   try {
     const currentVariant = await client

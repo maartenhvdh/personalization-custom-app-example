@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ELEMENT_SUFFIXES } from "../constants/codenames.ts";
 import { queryKeys } from "../constants/queryKeys.ts";
+import { useConfig } from "../contexts/ConfigContext.tsx";
 import { deleteItem, updateContentVariants } from "../services/api.ts";
 import type { CurrentItemData, VariantInfo, VariantsData } from "../types/variant.types.ts";
 import { findElementIdByCodenameSuffix } from "../utils/elementUtils.ts";
@@ -26,6 +27,7 @@ export const useDeleteVariant = ({
   variantsData,
 }: UseDeleteVariantParams) => {
   const queryClient = useQueryClient();
+  const { managementApiKey } = useConfig();
 
   const contentVariantsElementId = findElementIdByCodenameSuffix(
     currentItemData.elementCodenames,
@@ -51,6 +53,7 @@ export const useDeleteVariant = ({
             contentVariantsElementId,
             variantItemId: variantId,
             operation: "remove",
+            managementApiKey,
           }),
         ),
       );
@@ -60,7 +63,7 @@ export const useDeleteVariant = ({
         throw new Error(failedUpdate.error);
       }
 
-      const deleteResult = await deleteItem(environmentId, variantId, languageId);
+      const deleteResult = await deleteItem(environmentId, variantId, languageId, managementApiKey);
 
       if (deleteResult.error) {
         throw new Error(deleteResult.error);

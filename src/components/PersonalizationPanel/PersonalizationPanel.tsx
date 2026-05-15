@@ -78,6 +78,9 @@ const PersonalizationPanelContent = ({
   languageId,
 }: PersonalizationPanelContentProps) => {
   const [variantToDelete, setVariantToDelete] = useState<VariantInfo | null>(null);
+  const [isCreatingAll, setIsCreatingAll] = useState(false);
+  const [batchSuccess, setBatchSuccess] = useState(false);
+  const [batchError, setBatchError] = useState<string | null>(null);
 
   const { data } = useCurrentItem(environmentId, itemId, languageId);
   const { terms: audienceTerms, termMap: audienceTermMap } = useAudienceTaxonomy(environmentId);
@@ -97,6 +100,7 @@ const PersonalizationPanelContent = ({
 
   const {
     createVariant,
+    createVariantAsync,
     isCreating,
     error: createError,
     isSuccess: createSuccess,
@@ -127,10 +131,35 @@ const PersonalizationPanelContent = ({
 
   const usedAudienceIds = useMemo(() => extractUsedAudienceIds(variantsData), [variantsData]);
 
-  const handleCreateVariant = (audienceId: string, audienceName: string) => {
+  const availableAudiences = useMemo(
+    () => audienceTerms.filter((a) => !usedAudienceIds.has(a.id)),
+    [audienceTerms, usedAudienceIds],
+  );
+
+  const handleCreateVariant = (audienceId: string, audienceName: string, aiPersonalization: boolean) => {
     resetCreate();
     resetDelete();
-    createVariant({ audienceTermId: audienceId, audienceName });
+    setBatchSuccess(false);
+    setBatchError(null);
+    createVariant({ audienceTermId: audienceId, audienceName, aiPersonalization });
+  };
+
+  const handleCreateAllVariants = async (aiPersonalization: boolean) => {
+    resetCreate();
+    resetDelete();
+    setBatchSuccess(false);
+    setBatchError(null);
+    setIsCreatingAll(true);
+    try {
+      for (const audience of availableAudiences) {
+        await createVariantAsync({ audienceTermId: audience.id, audienceName: audience.name, aiPersonalization });
+      }
+      setBatchSuccess(true);
+    } catch (e) {
+      setBatchError(e instanceof Error ? e.message : "Failed to create some variants");
+    } finally {
+      setIsCreatingAll(false);
+    }
   };
 
   const handleDeleteClick = (variantId: string) => {
@@ -169,9 +198,15 @@ const PersonalizationPanelContent = ({
         <h1 className={styles.title}>Personalization</h1>
       </div>
 
-      {!!createSuccess && (
+      {!!createSuccess && !isCreatingAll && (
         <StatusMessage variant="success" onDismiss={resetCreate}>
           Variant created successfully!
+        </StatusMessage>
+      )}
+
+      {batchSuccess && (
+        <StatusMessage variant="success" onDismiss={() => setBatchSuccess(false)}>
+          All variants created successfully!
         </StatusMessage>
       )}
 
@@ -181,9 +216,15 @@ const PersonalizationPanelContent = ({
         </StatusMessage>
       )}
 
-      {!!createError && (
+      {!!createError && !isCreatingAll && (
         <StatusMessage variant="error" onDismiss={resetCreate}>
           {createError}
+        </StatusMessage>
+      )}
+
+      {batchError && (
+        <StatusMessage variant="error" onDismiss={() => setBatchError(null)}>
+          {batchError}
         </StatusMessage>
       )}
 
@@ -217,7 +258,8 @@ const PersonalizationPanelContent = ({
         audiences={audienceTerms}
         usedAudienceIds={usedAudienceIds}
         onCreateVariant={handleCreateVariant}
-        isCreating={isCreating}
+        onCreateAllVariants={handleCreateAllVariants}
+        isCreating={isCreating || isCreatingAll}
       />
 
       {!!variantToDelete && (

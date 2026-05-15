@@ -2,6 +2,7 @@ import type { ElementModels } from "@kontent-ai/management-sdk";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ELEMENT_SUFFIXES, TAXONOMY_CODENAMES } from "../constants/codenames.ts";
 import { queryKeys } from "../constants/queryKeys.ts";
+import { useConfig } from "../contexts/ConfigContext.tsx";
 import { fetchItem, fetchTaxonomy, fetchVariant } from "../services/api.ts";
 import type { CurrentItemData, VariantInfo, VariantsData } from "../types/variant.types.ts";
 import { checkIsVariant, getReferencesByCodenameSuffix } from "../utils/elementUtils.ts";
@@ -39,6 +40,7 @@ const fetchLinkedVariantsData = async (
   languageId: string,
   currentItemId: string,
   currentItemData: CurrentItemData,
+  managementApiKey?: string,
 ): Promise<ReadonlyArray<VariantInfo>> => {
   if (!currentItemData.hasSnippet) {
     return [];
@@ -53,7 +55,11 @@ const fetchLinkedVariantsData = async (
     return [];
   }
 
-  const taxonomyResult = await fetchTaxonomy(environmentId, TAXONOMY_CODENAMES.VARIANT_TYPE);
+  const taxonomyResult = await fetchTaxonomy(
+    environmentId,
+    TAXONOMY_CODENAMES.VARIANT_TYPE,
+    managementApiKey,
+  );
 
   const variantTermId = taxonomyResult.data
     ? findVariantTermId(taxonomyResult.data.terms)
@@ -67,8 +73,8 @@ const fetchLinkedVariantsData = async (
     .filter((itemId) => itemId !== currentItemId)
     .map(async (itemId) => {
       const [itemResult, variantResult] = await Promise.all([
-        fetchItem(environmentId, itemId),
-        fetchVariant(environmentId, itemId, languageId),
+        fetchItem(environmentId, itemId, managementApiKey),
+        fetchVariant(environmentId, itemId, languageId, managementApiKey),
       ]);
 
       if (itemResult.error || !itemResult.data) {
@@ -119,10 +125,18 @@ export const useExistingVariants = (
   currentItemId: string,
   currentItemData: CurrentItemData,
 ): { variantsData: VariantsData } => {
+  const { managementApiKey } = useConfig();
+
   const { data: linkedVariants } = useSuspenseQuery({
     queryKey: queryKeys.existingVariants(environmentId, currentItemId, languageId),
     queryFn: async () =>
-      fetchLinkedVariantsData(environmentId, languageId, currentItemId, currentItemData),
+      fetchLinkedVariantsData(
+        environmentId,
+        languageId,
+        currentItemId,
+        currentItemData,
+        managementApiKey,
+      ),
   });
 
   const editedVariant: VariantInfo = {

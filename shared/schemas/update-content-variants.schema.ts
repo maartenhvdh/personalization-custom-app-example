@@ -7,6 +7,7 @@ export const updateContentVariantsRequestSchema = z.object({
   contentVariantsElementId: z.string(),
   variantItemId: z.string(),
   operation: z.enum(["add", "remove"]),
+  managementApiKey: z.string().optional(),
 });
 
 export type UpdateContentVariantsRequest = z.infer<typeof updateContentVariantsRequestSchema>;

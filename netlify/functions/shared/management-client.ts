@@ -1,15 +1,17 @@
 import { ManagementClient } from "@kontent-ai/management-sdk";
 
-export const createManagementClient = (environmentId: string): ManagementClient => {
-  const apiKey = process.env.KONTENT_MANAGEMENT_API_KEY;
+export const createManagementClient = (environmentId: string, apiKey?: string): ManagementClient => {
+  const resolvedApiKey = apiKey ?? process.env.KONTENT_MANAGEMENT_API_KEY;
 
-  if (!apiKey) {
-    throw new Error("KONTENT_MANAGEMENT_API_KEY environment variable is not set");
+  if (!resolvedApiKey) {
+    throw new Error(
+      "Management API key is not configured. Set KONTENT_MANAGEMENT_API_KEY in environment variables or provide it via custom app config.",
+    );
   }
 
   return new ManagementClient({
     environmentId,
-    apiKey,
+    apiKey: resolvedApiKey,
   });
 };
 

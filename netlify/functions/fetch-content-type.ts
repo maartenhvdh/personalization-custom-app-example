@@ -17,9 +17,9 @@ export default async (request: Request, _context: Context) => {
     if (!parseResult.success) {
       return errorResponse(parseResult.error.message, 400);
     }
-    const { environmentId, typeId } = parseResult.data;
+    const { environmentId, typeId, managementApiKey } = parseResult.data;
 
-    const client = createManagementClient(environmentId);
+    const client = createManagementClient(environmentId, managementApiKey);
     const response = await client.viewContentType().byTypeId(typeId).toPromise();
 
     const snippetIds = response.data.elements

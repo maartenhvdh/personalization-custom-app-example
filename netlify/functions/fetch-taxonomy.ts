@@ -16,11 +16,10 @@ export default async (request: Request, _context: Context) => {
   if (!parseResult.success) {
     return errorResponse(parseResult.error.message, 400);
   }
-  const { environmentId } = parseResult.data;
-  const codename = parseResult.data.codename;
+  const { environmentId, codename, managementApiKey } = parseResult.data;
 
   try {
-    const client = createManagementClient(environmentId);
+    const client = createManagementClient(environmentId, managementApiKey);
     const response = await client.getTaxonomy().byTaxonomyCodename(codename).toPromise();
 
     return jsonResponse(response.data);

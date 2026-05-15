@@ -10,6 +10,9 @@ export const createVariantRequestSchema = z.object({
   variantTypeElementId: z.string(),
   audienceElementId: z.string(),
   contentVariantsElementId: z.string(),
+  aiPersonalization: z.boolean().optional(),
+  aiWorkflowStepCodename: z.string().optional(),
+  managementApiKey: z.string().optional(),
 });
 
 export type CreateVariantRequest = z.infer<typeof createVariantRequestSchema>;

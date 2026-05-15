@@ -2,6 +2,7 @@ import type { ContentTypeElements, LanguageVariantModels } from "@kontent-ai/man
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ELEMENT_SUFFIXES, TAXONOMY_CODENAMES } from "../constants/codenames.ts";
 import { queryKeys } from "../constants/queryKeys.ts";
+import { useConfig } from "../contexts/ConfigContext.tsx";
 import { fetchContentType, fetchItem, fetchTaxonomy, fetchVariant } from "../services/api.ts";
 import type { CurrentItemData } from "../types/variant.types.ts";
 import { checkIsVariant, findElementIdByCodenameSuffix } from "../utils/elementUtils.ts";
@@ -44,10 +45,11 @@ const fetchCurrentItemData = async (
   environmentId: string,
   itemId: string,
   languageId: string,
+  managementApiKey?: string,
 ): Promise<CurrentItemData> => {
   const [itemResult, variantResult] = await Promise.all([
-    fetchItem(environmentId, itemId),
-    fetchVariant(environmentId, itemId, languageId),
+    fetchItem(environmentId, itemId, managementApiKey),
+    fetchVariant(environmentId, itemId, languageId, managementApiKey),
   ]);
 
   if (itemResult.error || !itemResult.data) {
@@ -58,7 +60,7 @@ const fetchCurrentItemData = async (
     throw new Error(variantResult.error ?? "Failed to fetch variant");
   }
 
-  const typeResult = await fetchContentType(environmentId, itemResult.data.type.id);
+  const typeResult = await fetchContentType(environmentId, itemResult.data.type.id, managementApiKey);
 
   if (typeResult.error || !typeResult.data) {
     throw new Error(typeResult.error ?? "Failed to fetch content type");
@@ -72,7 +74,8 @@ const fetchCurrentItemData = async (
   const hasSnippet = checkHasSnippet(elementCodenames);
 
   const isVariant =
-    hasSnippet && (await determineIsVariant(variantResult.data, elementCodenames, environmentId));
+    hasSnippet &&
+    (await determineIsVariant(variantResult.data, elementCodenames, environmentId, managementApiKey));
 
   return {
     item: itemResult.data,
@@ -86,9 +89,11 @@ const fetchCurrentItemData = async (
 };
 
 export const useCurrentItem = (environmentId: string, itemId: string, languageId: string) => {
+  const { managementApiKey } = useConfig();
+
   const { data } = useSuspenseQuery({
     queryKey: queryKeys.currentItem(environmentId, itemId, languageId),
-    queryFn: async () => fetchCurrentItemData(environmentId, itemId, languageId),
+    queryFn: async () => fetchCurrentItemData(environmentId, itemId, languageId, managementApiKey),
   });
 
   return { data };
@@ -98,8 +103,13 @@ const determineIsVariant = async (
   variant: LanguageVariantModels.ContentItemLanguageVariant,
   elementCodenames: ReadonlyMap<string, string>,
   environmentId: string,
+  managementApiKey?: string,
 ): Promise<boolean> => {
-  const taxonomyResult = await fetchTaxonomy(environmentId, TAXONOMY_CODENAMES.VARIANT_TYPE);
+  const taxonomyResult = await fetchTaxonomy(
+    environmentId,
+    TAXONOMY_CODENAMES.VARIANT_TYPE,
+    managementApiKey,
+  );
 
   if (taxonomyResult.data) {
     const variantTermId = findVariantTermId(taxonomyResult.data.terms);
